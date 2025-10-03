@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Открытка</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #FF4C94;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+
+        /* Основной контейнер */
+        .card-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            background: #FF4C94;
+        }
+
+        /* Видео-превью */
+        #videoPreview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Кнопка воспроизведения в 2 раза больше */
+        #playButton {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 160px; /* Увеличено в 2 раза */
+            height: 160px; /* Увеличено в 2 раза */
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            z-index: 2;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+            padding: 0;
+        }
+
+        #playButton img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        #playButton:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        /* Основное видео (без элементов управления) */
+        #mainVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 3;
+            display: none;
+            -webkit-appearance: none;
+            -webkit-media-controls: none;
+        }
+
+        /* Скрываем элементы управления */
+        #mainVideo::-webkit-media-controls {
+            display: none !important;
+        }
+
+        #mainVideo::-webkit-media-controls-panel {
+            display: none !important;
+        }
+
+        #mainVideo::-webkit-media-controls-play-button {
+            display: none !important;
+        }
+
+        /* Контейнер для поздравительного изображения с прокруткой */
+        .congrats-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 4;
+            display: none;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            background: #FF4C94;
+        }
+
+        .congrats-container.show {
+            display: block;
+        }
+
+        /* Поздравительное изображение - длинное и адаптивное */
+        #congratsImage {
+            width: 100%;
+            height: auto;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* Индикатор листания */
+        .swipe-indicator {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 16px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 12px 24px;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            pointer-events: none;
+        }
+
+        .swipe-indicator.show {
+            opacity: 1;
+        }
+
+        /* Лоадер для видео */
+        .video-loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            z-index: 6;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 480px) {
+            #playButton {
+                width: 140px;
+                height: 140px;
+            }
+        }
+
+        @media (max-width: 320px) {
+            #playButton {
+                width: 120px;
+                height: 120px;
+            }
+            .swipe-indicator {
+                font-size: 14px;
+                padding: 10px 20px;
+            }
+        }
+
+        /* Скрываем scrollbar для красоты */
+        .congrats-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .congrats-container {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <!-- Превью видео -->
+        <img id="videoPreview" src="видос1-preview.jpg" alt="Превью видео">
+        
+        <!-- Кнопка воспроизведения как изображение -->
+        <button id="playButton" aria-label="Воспроизвести видео">
+            <img src="cccc.png" alt="Воспроизвести">
+        </button>
+        
+        <!-- Основное видео -->
+        <video id="mainVideo" preload="metadata" playsinline>
+            <source src="видос.webm" type="video/webm">
+            Ваш браузер не поддерживает видео.
+        </video>
+        
+        <!-- Лоадер -->
+        <div class="video-loader" id="videoLoader"></div>
+        
+        <!-- Контейнер для поздравительного изображения с прокруткой -->
+        <div class="congrats-container" id="congratsContainer">
+            <img id="congratsImage" src="1.png" alt="Поздравление">
+        </div>
+        
+        <!-- Индикатор листания -->
+        <div class="swipe-indicator">Листайте вниз ↓</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const playButton = document.getElementById('playButton');
+            const mainVideo = document.getElementById('mainVideo');
+            const videoPreview = document.getElementById('videoPreview');
+            const congratsContainer = document.getElementById('congratsContainer');
+            const congratsImage = document.getElementById('congratsImage');
+            const swipeIndicator = document.querySelector('.swipe-indicator');
+            const videoLoader = document.getElementById('videoLoader');
+            
+            let scrollingBlocked = true;
+            let videoPlayed = false;
+
+            // Блокировка всех видов скролла
+            function blockScroll() {
+                document.body.style.overflow = 'hidden';
+                document.documentElement.style.overflow = 'hidden';
+                
+                const preventDefault = (e) => {
+                    if (scrollingBlocked) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return false;
+                    }
+                };
+                
+                document.addEventListener('touchmove', preventDefault, { passive: false });
+                document.addEventListener('wheel', preventDefault, { passive: false });
+                document.addEventListener('scroll', preventDefault, { passive: false });
+                window.addEventListener('scroll', preventDefault, { passive: false });
+            }
+
+            // Разблокировка скролла
+            function unblockScroll() {
+                scrollingBlocked = false;
+                document.body.style.overflow = 'auto';
+                document.documentElement.style.overflow = 'auto';
+                
+                setTimeout(() => {
+                    swipeIndicator.classList.add('show');
+                    
+                    // Показываем контейнер с изображением
+                    setTimeout(() => {
+                        congratsContainer.classList.add('show');
+                    }, 500);
+                }, 800);
+            }
+
+            // Воспроизведение видео
+            function playVideo() {
+                if (videoPlayed) return;
+                
+                videoPlayed = true;
+                videoPreview.style.display = 'none';
+                playButton.style.display = 'none';
+                videoLoader.style.display = 'block';
+                
+                mainVideo.style.display = 'block';
+                
+                const playPromise = mainVideo.play();
+                
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        videoLoader.style.display = 'none';
+                    }).catch(error => {
+                        console.log('Автовоспроизведение заблокировано:', error);
+                        videoLoader.style.display = 'none';
+                        mainVideo.controls = false;
+                    });
+                }
+            }
+
+            // Обработчики событий
+            playButton.addEventListener('click', playVideo);
+            playButton.addEventListener('touchend', function(e) {
+                e.preventDefault();
+                playVideo();
+            });
+
+            // Событие окончания видео
+            mainVideo.addEventListener('ended', function() {
+                unblockScroll();
+            });
+
+            // Обработка ошибок видео
+            mainVideo.addEventListener('error', function() {
+                console.log('Ошибка загрузки видео');
+                videoLoader.style.display = 'none';
+                unblockScroll();
+            });
+
+            // Предзагрузка видео
+            mainVideo.addEventListener('canplay', function() {
+                videoLoader.style.display = 'none';
+            });
+
+            // Инициализация
+            blockScroll();
+            
+            // Предотвращаем контекстное меню
+            document.addEventListener('contextmenu', function(e) {
+                if (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO') {
+                    e.preventDefault();
+                }
+            });
+
+            // Плавная прокрутка к верху при загрузке изображения
+            congratsImage.addEventListener('load', function() {
+                congratsContainer.scrollTop = 0;
+            });
+        });
+    </script>
+</body>
+</html>
